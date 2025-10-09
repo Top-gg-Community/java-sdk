@@ -20,6 +20,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.stream.Collectors;
 
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public class DiscordBotListAPIImpl implements DiscordBotListAPI {
 
     private static final HttpUrl baseUrl = new HttpUrl.Builder()
@@ -32,6 +37,10 @@ public class DiscordBotListAPIImpl implements DiscordBotListAPI {
     private final Gson gson;
 
     private final String token, botId;
+
+    private final ScheduledExecutorService autoposterScheduler;
+    private ScheduledFuture<?> autoposterFuture;
+    private final AtomicBoolean isAutoposterCancelled;
 
     public DiscordBotListAPIImpl(String token, String botId) {
         this.token = token;
@@ -49,6 +58,65 @@ public class DiscordBotListAPIImpl implements DiscordBotListAPI {
                     return chain.proceed(req);
                 })
                 .build();
+
+        this.autoposterScheduler = Executors.newSingleThreadScheduledExecutor();
+        this.autoposterFuture = null;
+        this.isAutoposterCancelled = new AtomicBoolean(false);
+    }
+
+    @Override
+    public void startAutoposter(int delayInSeconds, Supplier<Long> statsCallback, BiConsumer<Long, ? super Throwable> postCallback) {
+        if (this.autoposterFuture != null && !this.autoposterFuture.isCancelled()) {
+            return;
+        }
+
+        if (delayInSeconds < 900) {
+            delayInSeconds = 900;
+        }
+
+        this.autoposterFuture = this.autoposterScheduler.scheduleAtFixedRate(() -> {
+            if (!this.isAutoposterCancelled.get()) {
+                final long serverCount = statsCallback.get();
+                final CompletionStage<Void> response = this.setStats(serverCount);
+
+                if (postCallback != null) {
+                    response.whenComplete((_, error) -> {
+                        if (error == null) {
+                            postCallback.accept(serverCount, null);
+                        } else {
+                            postCallback.accept(null, error);
+                            this.stopAutoposter();
+                        }
+                    });
+                }
+            }
+        }, 0, delayInSeconds, TimeUnit.SECONDS);
+    }
+
+    @Override
+    public void startAutoposter(int delayInSeconds, Supplier<Long> statsCallback) {
+        this.startAutoposter(delayInSeconds, statsCallback, null);
+    }
+
+    @Override
+    public void startAutoposter(Supplier<Long> statsCallback, BiConsumer<Long, ? super Throwable> postCallback) {
+        this.startAutoposter(900, statsCallback, postCallback);
+    }
+
+    @Override
+    public void startAutoposter(Supplier<Long> statsCallback) {
+        this.startAutoposter(900, statsCallback, null);
+    }
+
+    @Override
+    public void stopAutoposter() {
+        this.isAutoposterCancelled.set(true);
+        
+        if (this.autoposterFuture != null) {
+            this.autoposterFuture.cancel(false);
+        }
+
+        this.autoposterScheduler.shutdownNow();
     }
 
     public CompletionStage<Void> setStats(int shardId, int shardTotal, int serverCount) {

@@ -7,7 +7,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionStage;
 
+import org.apache.logging.log4j.util.BiConsumer;
+import org.apache.logging.log4j.util.Supplier;
+
 public interface DiscordBotListAPI {
+    void startAutoposter(int delayInSeconds, Supplier<Long> statsCallback, BiConsumer<Long, ? super Throwable> postCallback);
+    void startAutoposter(int delayInSeconds, Supplier<Long> statsCallback);
+    void startAutoposter(Supplier<Long> statsCallback, BiConsumer<Long, ? super Throwable> postCallback);
+    void startAutoposter(Supplier<Long> statsCallback);
+    
+    void stopAutoposter();
 
     CompletionStage<Void> setStats(int shardId, int shardTotal, int serverCount);
     CompletionStage<Void> setStats(List<Integer> shardServerCounts);
