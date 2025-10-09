@@ -1,9 +1,10 @@
 package org.discordbots.api.client.entity;
 
-import com.google.gson.annotations.SerializedName;
-
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
+
+import com.google.gson.annotations.SerializedName;
 
 public class Bot {
 
@@ -11,11 +12,8 @@ public class Bot {
     @SerializedName("clientid")
     private String clientId;
     private String username;
-    private String discriminator;
 
     private String avatar;
-    @SerializedName("defAvatar")
-    private String defaultAvatar;
 
     private String prefix;
     private String invite;
@@ -23,31 +21,26 @@ public class Bot {
     private String vanity;
     private String support;
     private List<String> tags;
+    private List<String> owners;
 
     @SerializedName("longdesc")
     private String longDescription;
     @SerializedName("shortdesc")
     private String shortDescription;
-    @SerializedName("betadesc")
-    private String betaDescription;
 
-    @SerializedName("certifiedBot")
-    private boolean certified;
+    @SerializedName("github")
+    private String githubRepository;
 
     @SerializedName("date") // rename so that the naming actually makes sense
-    private OffsetDateTime approvalTime;
+    private OffsetDateTime submissionTime;
 
     @SerializedName("server_count")
-    private long serverCount;
+    private Long serverCount;
 
-    private List<String> guilds;
-    private List<Integer> shards;
     private int monthlyPoints;
     private int points;
-
-    private boolean legacy;
-
-
+    
+    private Reviews reviews;
 
     public String getId() {
         return id;
@@ -62,7 +55,7 @@ public class Bot {
     }
 
     public String getDiscriminator() {
-        return discriminator;
+        return "0";
     }
 
     public String getAvatar() {
@@ -70,7 +63,7 @@ public class Bot {
     }
 
     public String getDefaultAvatar() {
-        return defaultAvatar;
+        return "";
     }
 
     public String getPrefix() {
@@ -97,6 +90,10 @@ public class Bot {
         return tags;
     }
 
+    public List<String> getOwners() {
+        return owners;
+    }
+
     public String getLongDescription() {
         return longDescription;
     }
@@ -106,27 +103,36 @@ public class Bot {
     }
 
     public String getBetaDescription() {
-        return betaDescription;
+        return "";
     }
 
     public boolean isCertified() {
-        return certified;
+        return false;
     }
 
+    @Deprecated(since = "2.2", forRemoval = true)
     public OffsetDateTime getApprovalTime() {
-        return approvalTime;
+        return submissionTime;
     }
 
-    public long getServerCount() {
+    public String getGithubRepository() {
+        return githubRepository;
+    }
+
+    public OffsetDateTime getSubmissionTime() {
+        return submissionTime;
+    }
+
+    public Long getServerCount() {
         return serverCount;
     }
 
     public List<String> getGuilds() {
-        return guilds;
+        return new ArrayList<>();
     }
 
     public List<Integer> getShards() {
-        return shards;
+        return new ArrayList<>();
     }
 
     public int getMonthlyPoints() {
@@ -138,7 +144,10 @@ public class Bot {
     }
 
     public boolean isLegacy() {
-        return legacy;
+        return false;
     }
 
+    public Reviews getReviews() {
+        return reviews;
+    }
 }

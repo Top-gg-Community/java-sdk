@@ -12,8 +12,6 @@ public class User extends SimpleUser {
 
     private Social social;
 
-
-
     public String getDefaultAvatar() {
         return defaultAvatar;
     }
@@ -45,5 +43,4 @@ public class User extends SimpleUser {
     public Social getSocial() {
         return social;
     }
-
 }

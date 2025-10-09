@@ -6,6 +6,10 @@ public class Vote {
 
     @SerializedName("bot")
     private String botId;
+
+    @SerializedName("guild")
+    private String serverId;
+
     @SerializedName("user")
     private String userId;
 
@@ -16,10 +20,12 @@ public class Vote {
     @SerializedName("isWeekend")
     private boolean weekend;
 
-
-
     public String getBotId() {
         return botId;
+    }
+
+    public String getServerId() {
+        return serverId;
     }
 
     public String getUserId() {

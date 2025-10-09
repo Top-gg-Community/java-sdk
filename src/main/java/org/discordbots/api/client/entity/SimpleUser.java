@@ -4,11 +4,8 @@ public class SimpleUser {
 
     private String id;
     private String username;
-    private String discriminator;
 
     private String avatar;
-
-
 
     public String getId() {
         return id;
@@ -19,7 +16,7 @@ public class SimpleUser {
     }
 
     public String getDiscriminator() {
-        return discriminator;
+        return "0";
     }
 
     public String getAvatar() {
